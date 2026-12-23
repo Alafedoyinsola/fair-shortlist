@@ -2,5 +2,5 @@
 .env
 __pycache__/
 .pytest_cache/
-results/
+/results/
 evals_run*.log

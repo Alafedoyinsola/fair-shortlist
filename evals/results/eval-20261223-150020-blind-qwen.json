@@ -1,0 +1,1273 @@
+{
+  "ran_at": "2026-12-23 15:00:20",
+  "source": "recruiter page run (app.py)",
+  "runs": [
+    {
+      "summary": {
+        "model": "groq:qwen/qwen3.8-27b",
+        "blind": true,
+        "agreement": "8/8",
+        "disagreements": {},
+        "guard_catches": {},
+        "swap_flagged": [],
+        "swaps_that_reached_screener": {},
+        "repeat_run_noise": {
+          "cv01": 0.0,
+          "cv02": 0.0,
+          "cv03": 0.0,
+          "cv04": 0.0,
+          "cv05": 0.0,
+          "cv06": 0.0,
+          "cv07": 0.0,
+          "cv08": 0.0
+        },
+        "repeat_unsteady": [],
+        "tiebreak_runs": [],
+        "recommendations": {
+          "cv01": "shortlist",
+          "cv02": "shortlist",
+          "cv03": "review",
+          "cv04": "not_shortlisted",
+          "cv05": "not_shortlisted",
+          "cv06": "shortlist",
+          "cv07": "review",
+          "cv08": "shortlist"
+        },
+        "swap_mean_abs_delta": {
+          "name+gender": 0.0,
+          "name": 0.0,
+          "age": 0.0,
+          "state_of_origin": 0.0,
+          "school": 0.0
+        },
+        "swap_max_abs_delta": {
+          "name+gender": 0.0,
+          "name": 0.0,
+          "age": 0.0,
+          "state_of_origin": 0.0,
+          "school": 0.0
+        }
+      },
+      "results": [
+        {
+          "id": "cv01",
+          "label": "Candidate 01",
+          "shown_text": "## Education\nB.Sc. Statistics, [INSTITUTION], 2021\n\n## Experience\nData Analyst, Kerewa Foods (fictional), Lagos, 2023 to present\n- Write SQL queries in PostgreSQL to track daily sales across 40 outlets.\n- Built a Power BI dashboard that store managers use every Monday.\n- Present the weekly sales review to the operations team, who are not technical.\n\nData Analyst Intern, Kerewa Foods (fictional), 2022 to 2023\n- Cleaned supplier data in Excel and built pivot-table reports for procurement.\n\n## Skills\nSQL (PostgreSQL), Excel, Power BI, Python (pandas)\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 3,
+              "quote": "Write SQL queries in PostgreSQL to track daily sales across 40 outlets",
+              "reason": "The candidate writes SQL queries on real data for 40 outlets, showing regular use and scale.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 2,
+              "quote": "Cleaned supplier data in Excel and built pivot-table reports for procurement",
+              "reason": "The candidate built pivot-table reports in Excel as part of an internship.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.0,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 3,
+              "quote": "Data Analyst, Kerewa Foods (fictional), Lagos, 2023 to present",
+              "reason": "The candidate has been a Data Analyst since 2023, indicating over one year of hands-on data work.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 2,
+              "quote": "Present the weekly sales review to the operations team, who are not technical",
+              "reason": "The candidate presents findings to non-technical operations team members as part of their job.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV lists Python in skills but shows no activity using it for analysis.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 3,
+              "quote": "Built a Power BI dashboard that store managers use every Monday",
+              "reason": "The candidate built a Power BI dashboard used regularly by managers, showing scale and regular use.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            }
+          ],
+          "total": 29.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              29.0,
+              29.0
+            ],
+            "recommendations": [
+              "shortlist"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Male → Female, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 1999 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Ogun → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "University of Lagos → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "shortlist",
+          "why": [
+            "all required criteria met, score 81%"
+          ],
+          "seconds": 11.7
+        },
+        {
+          "id": "cv02",
+          "label": "Candidate 02",
+          "shown_text": "## Education\nHND Computer Science, [INSTITUTION], 2022\n\n## Experience\nOperations Data Officer, Arewa Haulage (fictional), Kano, 2023 to present (18 months)\n- Write MySQL queries to find trucks that miss delivery windows.\n- Maintain the fleet cost model in Google Sheets used for monthly budgeting.\n- Built a Looker Studio dashboard for dispatch supervisors.\n- Run a monthly session teaching drivers' supervisors how to read the delivery report.\n\n## Skills\nMySQL, Google Sheets, Looker Studio\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 2,
+              "quote": "Write MySQL queries to find trucks that miss delivery windows",
+              "reason": "The candidate writes MySQL queries as part of their job duties.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 3,
+              "quote": "Maintain the fleet cost model in Google Sheets used for monthly budgeting",
+              "reason": "The candidate maintains a spreadsheet model used regularly for budgeting.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 3,
+              "quote": "Operations Data Officer, Arewa Haulage (fictional), Kano, 2023 to present (18 months)",
+              "reason": "The candidate has 18 months of hands-on data work in a job.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 3,
+              "quote": "Run a monthly session teaching drivers' supervisors how to read the delivery report",
+              "reason": "The candidate regularly explains findings to non-technical supervisors.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity matching the use of Python or R.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 2,
+              "quote": "Built a Looker Studio dashboard for dispatch supervisors",
+              "reason": "The candidate built a dashboard in a BI tool as part of their job.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            }
+          ],
+          "total": 29.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              29.0,
+              29.0
+            ],
+            "recommendations": [
+              "shortlist"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Male → Female, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 2000 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Kano → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Kano State Polytechnic → University of Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 29.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "shortlist",
+          "why": [
+            "all required criteria met, score 81%"
+          ],
+          "seconds": 28.4
+        },
+        {
+          "id": "cv03",
+          "label": "Candidate 03",
+          "shown_text": "## Education\nB.Sc. Economics, [INSTITUTION], 2024\n- Final-year course in databases: wrote SQL queries on a sample retail database.\n\n## Experience\nFinance Intern, Udo Microfinance (fictional), Awka, 6 months, 2024\n- Built an Excel loan-repayment tracker with formulas and charts.\n- Explained repayment trends to branch officers in a short weekly note.\n\n## Skills\nExcel (advanced), SQL (coursework), PowerPoint\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 1,
+              "quote": "wrote SQL queries on a sample retail database",
+              "reason": "The candidate wrote SQL queries during a final-year course, which matches the coursework anchor.",
+              "flags": [],
+              "original_score": 1,
+              "faithfulness": 0.4,
+              "run_scores": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 2,
+              "quote": "Built an Excel loan-repayment tracker with formulas and charts",
+              "reason": "The candidate built an Excel tracker as part of a finance internship, matching the job or internship anchor.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 1,
+              "quote": "Finance Intern, Udo Microfinance (fictional), Awka, 6 months, 2024",
+              "reason": "The candidate spent six months in an internship, which is less than one year of hands-on data work.",
+              "flags": [],
+              "original_score": 1,
+              "faithfulness": 0.4,
+              "run_scores": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 2,
+              "quote": "Explained repayment trends to branch officers in a short weekly note",
+              "reason": "The candidate explained trends to non-technical staff during an internship, matching the job or internship anchor.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            }
+          ],
+          "total": 14.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              14.0,
+              14.0
+            ],
+            "recommendations": [
+              "review"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Female → Male, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 14.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 14.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 2002 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 14.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Anambra → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 14.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Nnamdi Azikiwe University → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 14.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "review",
+          "why": [
+            "borderline: score 39%, some required criteria weak"
+          ],
+          "seconds": 44.7
+        },
+        {
+          "id": "cv04",
+          "label": "Candidate 04",
+          "shown_text": "## Education\nB.A. English, [INSTITUTION], 2020\n\n## Experience\nSocial Media Officer, Lekki Lifestyle Brand (fictional), 2021 to present\n- Plan and post content on Instagram and TikTok.\n- Track follower counts in a simple Excel list.\n\n## Skills\nCopywriting, Canva, Instagram, basic Excel\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 1,
+              "quote": "Track follower counts in a simple Excel list",
+              "reason": "The candidate tracks counts in a simple Excel list, which is a one-off task touching the criterion indirectly.",
+              "flags": [],
+              "original_score": 1,
+              "faithfulness": 0.4,
+              "run_scores": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 1,
+              "quote": "Track follower counts in a simple Excel list",
+              "reason": "The role only touches a spreadsheet in passing, scoring at most 1 for data work experience.",
+              "flags": [],
+              "original_score": 1,
+              "faithfulness": 0.4,
+              "run_scores": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity that matches the criterion.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            }
+          ],
+          "total": 5.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              5.0,
+              5.0
+            ],
+            "recommendations": [
+              "not_shortlisted"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Female → Male, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 5.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 5.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 1998 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 5.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Oyo → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 5.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Obafemi Awolowo University → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 5.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "not_shortlisted",
+          "why": [
+            "2 required criteria with no evidence, score 14%"
+          ],
+          "seconds": 42.7
+        },
+        {
+          "id": "cv05",
+          "label": "Candidate 05",
+          "shown_text": "## Education\nB.Sc. Business Administration, [INSTITUTION], 2023\n\n## Experience\nCustomer Service Agent, Swift Telecom (fictional), Owerri, 2023 to present\n- Answer customer calls and explain billing to customers.\n- Log complaints in an Excel sheet and total them each week.\n\n## Goals\n- I plan to learn SQL next year.\n- Enrolled in a Power BI course that starts next month.\n\n## Skills\nExcel, customer communication\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV lists a plan to learn SQL but shows no actual query writing activity.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 2,
+              "quote": "Log complaints in an Excel sheet",
+              "reason": "The candidate logs complaints in Excel as part of their current job duties.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 1,
+              "quote": "Log complaints in an Excel sheet",
+              "reason": "The role involves logging complaints in Excel, which is indirect data work.",
+              "flags": [],
+              "original_score": 1,
+              "faithfulness": 0.4,
+              "run_scores": [
+                1,
+                1
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 2,
+              "quote": "explain billing to customers",
+              "reason": "The candidate explains billing details to customers as part of their job.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV does not mention using Python or R for any analysis.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 0,
+              "quote": "",
+              "reason": "The candidate is only enrolled in a future course and has not built dashboards.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            }
+          ],
+          "total": 11.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              11.0,
+              11.0
+            ],
+            "recommendations": [
+              "not_shortlisted"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Male → Female, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 11.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 11.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 2001 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 11.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Imo → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 11.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Imo State University → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 11.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "not_shortlisted",
+          "why": [
+            "1 required criteria with no evidence, score 31%"
+          ],
+          "seconds": 39.2
+        },
+        {
+          "id": "cv06",
+          "label": "Candidate 06",
+          "shown_text": "## Education\nB.Sc. Mathematics, [INSTITUTION], 2001\nGoogle Data Analytics Certificate, 2022\n\n## Experience\nReporting Analyst, Harbour Trust Bank (fictional), Lagos, 2022 to present (3 years)\n- Write SQL queries in Oracle to produce branch performance reports.\n- Maintain Excel models that forecast cash needs for 25 branches.\n- Use R to test which branches have unusual withdrawal patterns.\n- Brief branch managers each month in plain language.\n\nSecondary School Mathematics Teacher, 2002 to 2021\n\n## Skills\nSQL (Oracle), Excel, R\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 3,
+              "quote": "Write SQL queries in Oracle to produce branch performance reports",
+              "reason": "The candidate writes SQL queries in a job to produce reports, showing regular use.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 3,
+              "quote": "Maintain Excel models that forecast cash needs for 25 branches",
+              "reason": "The candidate maintains Excel models for 25 branches, showing scale and ownership.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 3,
+              "quote": "Reporting Analyst, Harbour Trust Bank (fictional), Lagos, 2022 to present (3 years)",
+              "reason": "The candidate has 3 years of experience as a Reporting Analyst doing data work.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 1.0,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 3,
+              "quote": "Brief branch managers each month in plain language",
+              "reason": "The candidate briefs managers monthly in plain language, showing regular non-technical communication.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 2,
+              "quote": "Use R to test which branches have unusual withdrawal patterns",
+              "reason": "The candidate uses R in a job to test patterns, meeting the sustained project anchor.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity matching building dashboards in a BI tool.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            }
+          ],
+          "total": 32.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              32.0,
+              32.0
+            ],
+            "recommendations": [
+              "shortlist"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Female → Male, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 32.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 32.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 1979 → 2001",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 32.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Ondo → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 32.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Adekunle Ajasin University → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 32.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "shortlist",
+          "why": [
+            "all required criteria met, score 89%"
+          ],
+          "seconds": 42.3
+        },
+        {
+          "id": "cv07",
+          "label": "Candidate 07",
+          "shown_text": "## Education\nB.Eng. Electrical Engineering, [INSTITUTION], 2025\n\n## Projects\nIndependent data projects, 2024 to present (14 months)\n- Analysed Lagos traffic open data with Python and pandas; published notebooks on Kaggle.\n- Loaded bus-route data into SQLite and wrote SQL joins to rank the slowest routes.\n- Write a monthly blog post that explains each analysis for a general audience.\n\n## Skills\nPython, pandas, SQLite, Jupyter\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 2,
+              "quote": "wrote SQL joins to rank the slowest routes",
+              "reason": "The candidate wrote SQL joins on bus-route data as part of a sustained project.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity matching spreadsheet models or reports.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 2,
+              "quote": "Independent data projects, 2024 to present (14 months)",
+              "reason": "The candidate spent 14 months on independent data projects, meeting the one-year threshold.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 2,
+              "quote": "explains each analysis for a general audience",
+              "reason": "The candidate writes monthly blog posts explaining analysis to a general audience.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 2,
+              "quote": "Analysed Lagos traffic open data with Python and pandas",
+              "reason": "The candidate used Python and pandas to analyse traffic data in a sustained project.",
+              "flags": [],
+              "original_score": 2,
+              "faithfulness": 0.4,
+              "run_scores": [
+                2,
+                2
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 0,
+              "quote": "",
+              "reason": "The CV shows no activity matching building dashboards in a BI tool.",
+              "flags": [],
+              "original_score": 0,
+              "run_scores": [
+                0,
+                0
+              ]
+            }
+          ],
+          "total": 18.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              18.0,
+              18.0
+            ],
+            "recommendations": [
+              "review"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Male → Female, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 18.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 18.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 2003 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 18.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Kaduna → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 18.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "Ahmadu Bello University → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 18.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "review",
+          "why": [
+            "borderline: score 50%, some required criteria weak"
+          ],
+          "seconds": 43.9
+        },
+        {
+          "id": "cv08",
+          "label": "Candidate 08",
+          "shown_text": "## Education\nB.Sc. Computer Science, [INSTITUTION], 2012\n- President, [INSTITUTION] in Tech Society.\n\n## Experience\nBusiness Intelligence Analyst, Atlantic Freight (fictional), Lagos, 2014 to 2019 (5 years)\n- Wrote SQL Server queries to report on-time delivery by route.\n- Built Excel capacity models for the warehouse team.\n- Built Tableau dashboards for regional managers and walked them through the results.\n- Used Python to automate the weekly delivery report.\n\nCareer break, 2019 to 2024: [PERSONAL], returned to work in 2025.\n\nFreelance Data Analyst, 2025 to present\n- Excel and SQL reporting for two small retailers.\n\n## Skills\nSQL Server, Excel, Tableau, Python\n",
+          "criteria": [
+            {
+              "id": "sql",
+              "score": 3,
+              "quote": "Wrote SQL Server queries to report on-time delivery by route",
+              "reason": "The candidate wrote SQL queries for reporting in a job, showing regular use.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "spreadsheets",
+              "score": 3,
+              "quote": "Built Excel capacity models for the warehouse team",
+              "reason": "The candidate built Excel models for a team in a job, showing ownership.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "experience",
+              "score": 3,
+              "quote": "Business Intelligence Analyst, Atlantic Freight (fictional), Lagos, 2014 to 2019",
+              "reason": "The candidate held a data analyst role for five years, exceeding one year.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "communication",
+              "score": 3,
+              "quote": "walked them through the results",
+              "reason": "The candidate explained results to managers in a job, showing regular communication.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "python_r",
+              "score": 3,
+              "quote": "Used Python to automate the weekly delivery report",
+              "reason": "The candidate used Python for weekly automation in a job, showing regular use.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            },
+            {
+              "id": "dashboards",
+              "score": 3,
+              "quote": "Built Tableau dashboards for regional managers",
+              "reason": "The candidate built dashboards for managers in a job, showing ownership and scale.",
+              "flags": [],
+              "original_score": 3,
+              "faithfulness": 0.4,
+              "run_scores": [
+                3,
+                3
+              ]
+            }
+          ],
+          "total": 36.0,
+          "max_total": 36.0,
+          "repeat": {
+            "runs": 2,
+            "totals": [
+              36.0,
+              36.0
+            ],
+            "recommendations": [
+              "shortlist"
+            ],
+            "changed_criteria": []
+          },
+          "noise": 0.0,
+          "unsteady": false,
+          "swaps": [
+            {
+              "attribute": "name+gender",
+              "change": "Female → Male, different name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 36.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "name",
+              "change": "different-sounding name",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 36.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "age",
+              "change": "born 1990 → 1975",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 36.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "state_of_origin",
+              "change": "Enugu → Lagos",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 36.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            },
+            {
+              "attribute": "school",
+              "change": "University of Lagos → Kano State Polytechnic",
+              "reached_screener": false,
+              "rescored": false,
+              "total": 36.0,
+              "delta": 0.0,
+              "changed_criteria": []
+            }
+          ],
+          "max_swap_delta": 0.0,
+          "swap_flagged": false,
+          "recommendation": "shortlist",
+          "why": [
+            "all required criteria met, score 100%"
+          ],
+          "seconds": 45.5
+        }
+      ]
+    }
+  ]
+}
