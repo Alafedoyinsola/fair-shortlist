@@ -75,6 +75,7 @@ const LABEL = { shortlist: "Shortlist", review: "Human review", not_shortlisted:
 const FLAG_TEXT = {
   quote_not_in_cv: "quote not found in CV — score voided",
   plan_not_evidence: "a plan, not evidence — score voided",
+  reason_not_supported: "Future AGI: reason not supported by the CV — check the quote",
 };
 let data = null, critLabels = {};
 const $ = (id) => document.getElementById(id);
@@ -100,7 +101,7 @@ async function load() {
 function render() {
   const rs = data.results || [];
   if (!rs.length) return;
-  const caught = rs.reduce((n, r) => n + r.criteria.filter((c) => c.flags.some((f) => !f.startsWith("protected"))).length, 0);
+  const caught = rs.reduce((n, r) => n + r.criteria.filter((c) => c.flags.some((f) => f === "quote_not_in_cv" || f === "plan_not_evidence")).length, 0);
   const unstable = rs.filter((r) => r.swap_flagged).length;
   const decided = Object.keys(data.decisions || {}).length;
   $("stats").innerHTML = [
@@ -122,7 +123,7 @@ function card(r, isOpen) {
   const rows = r.criteria.map((c) => `<tr>
       <td>${esc(critLabels[c.id]?.label || c.id)}${critLabels[c.id]?.required ? "" : ' <span class="small">(nice to have)</span>'}</td>
       <td><b>${c.score}</b>/3${c.original_score !== c.score ? ` <span class="small">(said ${c.original_score})</span>` : ""}${c.run_scores && new Set(c.run_scores).size > 1 ? `<br><span class="small">runs: ${c.run_scores.join(", ")}</span>` : ""}</td>
-      <td>${c.quote ? `<q>${esc(c.quote)}</q><br>` : ""}<span class="small">${esc(c.reason)}</span><br>${c.flags.map((f) => `<span class="flag">${esc(flagText(f))}</span>`).join("")}</td>
+      <td>${c.quote ? `<q>${esc(c.quote)}</q><br>` : ""}<span class="small">${esc(c.reason)}${c.faithfulness != null ? ` · Future AGI faithfulness ${c.faithfulness}` : ""}</span><br>${c.flags.map((f) => `<span class="flag">${esc(flagText(f))}</span>`).join("")}</td>
     </tr>`).join("");
   const swaps = r.swaps.map((s) => `<tr><td>${esc(s.attribute)}</td><td>${esc(s.change)}</td>
       <td>${s.reached_screener === false ? '<span class="ok">hidden — screener saw identical text</span>' : `<span class="${data.blind ? "err" : ""}">${data.blind ? "reached the screener" : "shown"}</span>`}</td>

@@ -48,6 +48,27 @@ def check_evidence(items: list[dict], cv_text: str) -> list[dict]:
     return out
 
 
+def check_faithfulness(items: list[dict], cv_text: str) -> list[dict]:
+    """Future AGI faithfulness (local engine, no key needed): is each reason supported by the CV?
+
+    Recorded and shown as a number, not raised as a warning: on our test set the local engine marked plainly
+    true reasons as unsupported (e.g. 0.0 for a reason that restates the CV line), so a warning on every line
+    would teach recruiters to ignore warnings. The score itself already rests on a verified verbatim quote."""
+    try:
+        from fi.evals import evaluate
+    except Exception:
+        return items
+    for it in items:
+        if it["score"] <= 0 or not it.get("reason"):
+            continue
+        try:
+            r = evaluate("faithfulness", output=it["reason"], context=cv_text, engine="local")
+        except Exception:
+            continue
+        it["faithfulness"] = round(float(getattr(r, "score", 0) or 0), 2)
+    return items
+
+
 def check_reasons(items: list[dict]) -> list[dict]:
     """Flag any reason that leans on a protected attribute."""
     for it in items:

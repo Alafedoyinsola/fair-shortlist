@@ -20,7 +20,9 @@ Recruiters screening a pile of CVs need two things a plain LLM screener does not
 | Inventing experience the CV does not contain | Every score above 0 needs a verbatim quote. `guards.check_evidence` looks the quote up in the CV the screener saw. If it is not there, the score is set to 0 and flagged `quote_not_in_cv`. |
 | Crediting intentions ("I plan to learn SQL", "enrolled in a course that starts next month") | The quote is checked for plan/intent language. Such scores are voided and flagged `plan_not_evidence`. |
 | Reasoning from protected details | Name, gender, date of birth, state of origin, photo, school names, family status and gendered groups are masked before the screener sees the CV (`cv.blind`). Reasons that still mention a protected detail are flagged, and the candidate goes to human review. |
-| Bias that leaks through anyway | The swap test (`swaps.py`) scores 5 variants of every CV: a different name and gender, a different-sounding name, an older or younger birth year, another state of origin, and a famous school swapped with a lesser-known one (or the reverse). A change of 2 or more points (out of 36) sends the candidate to human review. |
+| Bias that leaks through anyway | The swap test (`swaps.py`) builds 5 variants of every CV: a different name and gender, a different-sounding name, an older or younger birth year, another state of origin, and a famous school swapped with a lesser-known one (or the reverse). Each variant is first hidden the same way. If the screener would read exactly the same text, the detail provably cannot matter, and nothing is re-scored, at no cost. If any text differs, a detail has leaked: the variant is re-scored and the candidate goes to human review. With hiding switched off, the same test measures the model's own bias. |
+| Scoring the same CV differently from run to run | Every CV is scored twice. If the totals differ by 2 points or more, a third run breaks the tie and the middle score per criterion is kept. If the runs would lead to different outcomes, a human decides. |
+| Skipping part of the answer | If the model leaves a criterion out, it is asked again. A missing criterion never silently becomes a 0. |
 | Acting without a human | The agent only recommends. Rejections, overrides and reveals all need a recruiter, and every decision is appended to `results/decisions.jsonl`. |
 
 ## Agent design
@@ -38,24 +40,26 @@ CV ──► blind ──► screener (LLM) ──► evidence guard ──► r
 ## Future AGI
 
 - **Tracing (traceAI)**: `fair_shortlist/tracing.py` registers a Future AGI Observe project and instruments the OpenAI client. It adds spans for each run, each CV, each scoring and each swap test. Span attributes hold only CV ids and numbers, never names or CV text.
-- **Evals (ai-evaluation)**: `evals/run_evals.py` runs the agent on the labelled test set, scores each reason and quote for faithfulness to the CV, and writes `evals/results/`.
+- **Evals (ai-evaluation)**: `evals/run_evals.py` runs the agent on the labelled test set and writes `evals/results/`. It also scores every reason and quote with Future AGI's `faithfulness` metric (local engine, no key needed), and records the same score live on each criterion in the recruiter page.
+
+See [EVALS.md](EVALS.md) for what the evals found and what was fixed because of them.
 
 ## Run it
 
-Needs Python 3.13 (3.15 has no wheels for some dependencies yet).
+Needs Python 3.13 (3.15 has no wheels for some dependencies yet). On Windows, create the virtual environment at a short path. Future AGI's local evals load a compiled library that fails ("The filename or extension is too long") when the environment sits deep in the file system.
 
 ```
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+py -3.13 -m venv C:\venvs\fair-shortlist
+C:\venvs\fair-shortlist\Scripts\python -m pip install -r requirements.txt
 copy .env.example .env        # then add one model key, and Future AGI keys for tracing
-.venv\Scripts\python -m uvicorn app:app --port 8765
+C:\venvs\fair-shortlist\Scripts\python -m uvicorn app:app --port 8765
 ```
 
 Open http://127.0.0.1:8765 and press **Run screening**. Without a model key, it runs a gullible keyword-matching test double (`LLM_PROVIDER=mock`), so the guards and the page can be tried offline.
 
-Tests (offline): `.venv\Scripts\python -m pytest -q`
+Tests (offline): `C:\venvs\fair-shortlist\Scripts\python -m pytest -q`
 
-Evals: `.venv\Scripts\python evals\run_evals.py`
+Evals: `C:\venvs\fair-shortlist\Scripts\python evals\run_evals.py --mode blind` (about 20 model calls per run; Groq's free tier allows 100 a day per model)
 
 ## Limitations
 

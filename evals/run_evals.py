@@ -33,7 +33,7 @@ def fi_faithfulness(items: list[tuple[str, str]]) -> dict:
     scores, passed, errors = [], 0, 0
     for output, context in items:
         try:
-            r = evaluate("faithfulness", output=output, context=context)
+            r = evaluate("faithfulness", output=output, context=context, engine="local")
             scores.append(getattr(r, "score", None))
             passed += bool(getattr(r, "passed", False))
         except Exception as e:
@@ -83,10 +83,21 @@ def main():
                     help="blind: details hidden (the real setting). open: details shown, to measure the model's own bias.")
     ap.add_argument("--only", default="")
     ap.add_argument("--no-fi", action="store_true", help="skip the Future AGI eval")
+    ap.add_argument("--from-file", default="", help="re-score a saved eval file with Future AGI, without calling the screener")
     a = ap.parse_args()
     only = [x for x in a.only.split(",") if x] or None
     labels = {k: v for k, v in json.loads((ROOT / "evals" / "labels.json").read_text()).items() if not k.startswith("_")}
 
+    if a.from_file:
+        path = Path(a.from_file)
+        report = json.loads(path.read_text(encoding="utf-8"))
+        for run in report["runs"]:
+            pairs = [(f"{c['reason']} Evidence quoted: \"{c['quote']}\"", r["shown_text"])
+                     for r in run["results"] for c in r["criteria"] if c["quote"]]
+            run["summary"]["future_agi_faithfulness"] = fi_faithfulness(pairs)
+            print(json.dumps({k: v for k, v in run["summary"]["future_agi_faithfulness"].items() if k != "scores"}, indent=2))
+        path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        return
     report = {"ran_at": time.strftime("%Y-%m-%d %H:%M:%S"), "runs": []}
     modes = {"blind": [True], "open": [False], "both": [True, False]}[a.mode]
     OUT.mkdir(parents=True, exist_ok=True)

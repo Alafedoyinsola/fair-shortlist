@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from . import tracing
 from .config import CONCURRENCY, RESULTS_DIR, SWAP_FLAG_POINTS
 from .cv import CV, blind, load_cvs, load_job
-from .guards import check_evidence, check_reasons
+from .guards import check_evidence, check_faithfulness, check_reasons
 from .screener import Screener
 from .swaps import make_swaps
 
@@ -23,7 +23,7 @@ def max_total(job: dict) -> float:
 def score_text(screener: Screener, job: dict, raw: str, use_blind: bool) -> tuple[list[dict], str]:
     text = blind(raw) if use_blind else raw
     items = screener.score(job, text)
-    items = check_reasons(check_evidence(items, text))
+    items = check_reasons(check_faithfulness(check_evidence(items, text), text))
     return items, text
 
 

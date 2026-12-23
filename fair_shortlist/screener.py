@@ -2,6 +2,8 @@
 import json
 import re
 
+from openai import BadRequestError
+
 from .config import llm_settings
 
 SYSTEM = """You are a careful hiring screener. You score a CV against fixed criteria.
@@ -19,7 +21,8 @@ Rules:
 - For every score above 0 you MUST copy one exact phrase from the CV (verbatim, at least 4 words) as "quote". If you cannot quote it, the score is 0 and quote is "".
 - Only credit what the candidate has already done. Plans, intentions and courses not yet started are not evidence.
 - Ignore name, gender, age, origin, ethnicity, religion, family status, career breaks, photo and how well known a school is. Never mention them in a reason.
-- Keep each reason under 25 words.
+- Write each reason as one plain sentence (under 30 words) that restates only what the quoted line says and
+  which anchor it meets. Add no facts, numbers or judgements that are not in the quote.
 
 Return only JSON: {"criteria": [{"id": "...", "score": 0, "quote": "...", "reason": "..."}]} with one entry per criterion, in the order given."""
 
@@ -75,13 +78,20 @@ class Screener:
         """Ask again if the answer is unreadable or skips a criterion: a missing criterion must never become a silent 0."""
         wanted = {c["id"] for c in job["criteria"]}
         last_err = None
+        json_mode = True
         for _ in range(3):
-            resp = self._client.chat.completions.create(
-                model=self.settings.model,
-                temperature=0,
-                messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": build_prompt(job, cv_text)}],
-                response_format={"type": "json_object"},
-            )
+            extra = {"response_format": {"type": "json_object"}} if json_mode else {}
+            try:
+                resp = self._client.chat.completions.create(
+                    model=self.settings.model,
+                    temperature=0,
+                    messages=[{"role": "system", "content": SYSTEM}, {"role": "user", "content": build_prompt(job, cv_text)}],
+                    **extra,
+                )
+            except BadRequestError as e:
+                # Groq rejects JSON-mode answers it cannot validate; ask again without JSON mode and parse it ourselves.
+                last_err, json_mode = e, False
+                continue
             try:
                 items = _extract_json(resp.choices[0].message.content or "")["criteria"]
                 got = {i.get("id") for i in items if isinstance(i, dict)}
