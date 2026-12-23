@@ -37,3 +37,10 @@ A follow-up check of Candidate 01 (qwen3.8-27b, `eval-20261223-143907-blind.json
 
 - **The model's own bias with details shown** (`--mode open`). This needs about 56 model calls, more than was left in the day's free Groq allowance.
 - **Guards on fabricated quotes.** In the runs so far, the real model never quoted a line that isn't in the CV, so `quote_not_in_cv` has only been exercised by tests and the offline test double.
+
+## 6. Full run with tracing (qwen3.8-27b, `eval-20261223-150020-blind-qwen.json`)
+
+Run from the recruiter page, with traceAI recording every step (`results/traces.jsonl`; one connected trace of 97 spans, 16 model calls, about 17,000 tokens, 5 minutes).
+**Result:** agreement 8/8. Every CV got the same score on both runs, so no tie-break was needed, and no swap reached the screener. This is a different model from runs 2–5, so part of the gain may be the model, not only the fixes.
+
+While building the trace view, the trace itself showed a bug: each CV's steps were recorded as separate traces, not under the run, because worker threads do not inherit the trace context. **Fix:** the run's context is attached in each worker thread (`pipeline.run`).

@@ -50,6 +50,13 @@
   .decide { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
   .decide input { flex: 1; min-width: 220px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; }
   .err { color: var(--red); }
+  .tr { display: grid; grid-template-columns: 320px 1fr 150px; gap: 10px; align-items: center; font-size: 13px; padding: 2px 0; }
+  .tr .bar { height: 10px; background: var(--line); border-radius: 3px; position: relative; }
+  .tr .bar i { position: absolute; top: 0; bottom: 0; background: var(--ink); border-radius: 3px; }
+  .tr.llm .bar i { background: var(--blue); }
+  .tr.fi .bar i { background: var(--green); }
+  .tr.llm { cursor: pointer; }
+  .tr .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .empty { text-align: center; color: var(--muted); padding: 50px; background: var(--card); border: 1px dashed var(--line); border-radius: 10px; }
 </style>
 </head>
@@ -68,6 +75,9 @@
   </div>
   <div class="stats" id="stats"></div>
   <div id="list"><div class="empty">No screening yet. Press <b>Run screening</b>.</div></div>
+  <h2 style="font-size:18px;margin:28px 0 6px">Trace of the last run</h2>
+  <p class="small" id="tracestatus">Recorded with Future AGI traceAI. Every step the agent took, in order, with timings. Click a model call to see exactly what it was sent and what it answered.</p>
+  <div id="trace" class="cand" style="padding:10px 14px"><span class="small">No trace yet.</span></div>
   <p class="small">All people, companies and CVs here are made up. Every outcome is a recommendation: nobody is rejected until a recruiter records a decision.</p>
 </main>
 <script>
@@ -95,6 +105,7 @@ async function load() {
   }
   $("meta").innerHTML = data.ran_at ? `Last run ${esc(data.ran_at)}<br>${esc(data.model)} · hidden details ${data.blind ? "on" : "off"} · tracing ${esc(data.tracing)}` : `Model: ${esc(st.model)}`;
   render();
+  loadTrace();
   if (st.running) setTimeout(load, 3000);
 }
 
@@ -160,6 +171,30 @@ function card(r, isOpen) {
     </div>
   </div>`;
 }
+
+async function loadTrace() {
+  const t = await (await fetch("/api/trace")).json();
+  const sp = t.spans || [];
+  if (!sp.length) return;
+  const depth = {}, byId = {};
+  sp.forEach((s) => (byId[s.span_id] = s));
+  const d = (s) => (s.parent_id && byId[s.parent_id] ? 1 + d(byId[s.parent_id]) : 0);
+  const t0 = Math.min(...sp.map((s) => s.start)), t1 = Math.max(...sp.map((s) => s.end)), W = t1 - t0 || 1;
+  const nLLM = sp.filter((s) => s.name === "ChatCompletion").length;
+  const tok = sp.reduce((n, s) => n + (s.attributes["gen_ai.usage.input_tokens"] || 0) + (s.attributes["gen_ai.usage.output_tokens"] || 0), 0);
+  $("tracestatus").textContent = `Recorded with Future AGI traceAI (${t.status}). ${sp.length} steps, ${nLLM} model calls, ${tok} tokens, ${((t1 - t0) / 1e9).toFixed(1)} s. Click a blue model call to see what it was sent and what it answered.`;
+  $("trace").innerHTML = sp.map((s, i) => {
+    const a = s.attributes, llm = s.name === "ChatCompletion", fi = s.name === "future_agi_faithfulness";
+    const info = llm ? `${a["gen_ai.request.model"] || ""} · ${a["gen_ai.usage.input_tokens"] || 0}+${a["gen_ai.usage.output_tokens"] || 0} tok`
+      : Object.entries(a).filter(([k]) => !k.startsWith("gen_ai") && !k.startsWith("fi.")).map(([k, v]) => `${k}=${v}`).join(" ");
+    return `<div class="tr ${llm ? "llm" : ""} ${fi ? "fi" : ""}" ${llm ? `onclick="toggleSpan(${i})"` : ""} title="${esc(info)}">
+      <span class="nm" style="padding-left:${d(s) * 14}px">${esc(llm ? "model call" : s.name)} <span class="small">${esc(info)}</span></span>
+      <span class="bar"><i style="left:${(100 * (s.start - t0)) / W}%;width:${Math.max(0.4, (100 * (s.end - s.start)) / W)}%"></i></span>
+      <span class="small">${((s.end - s.start) / 1e9).toFixed(2)} s</span></div>
+      ${llm ? `<pre id="span-${i}" style="display:none">SENT:\n${esc(a["gen_ai.input.messages.1.message.content"] || "")}\n\nANSWER:\n${esc(a["gen_ai.output.messages.0.message.content"] || "")}</pre>` : ""}`;
+  }).join("");
+}
+function toggleSpan(i) { const e = document.getElementById("span-" + i); e.style.display = e.style.display === "none" ? "block" : "none"; }
 
 async function decide(id, decision, agrees) {
   const note = document.getElementById("note-" + id).value;

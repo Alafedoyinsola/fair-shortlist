@@ -1,34 +1,82 @@
-"""Future AGI tracing (traceAI). Turned on only when FI_API_KEY and FI_SECRET_KEY are in .env."""
+"""Tracing with Future AGI's traceAI.
+
+- With FI_API_KEY and FI_SECRET_KEY in .env, spans go to Future AGI Observe (project "fair-shortlist").
+- Without them, the same traceAI instrumentation runs, and spans are written to results/traces.jsonl,
+  which the recruiter page shows under "Trace".
+"""
+import json
+import os
+import threading
 from contextlib import contextmanager
 
-import os
-
-from .config import env, future_agi_keys_present
+from .config import RESULTS_DIR, env, future_agi_keys_present
 
 _tracer = None
 _provider = None
-status = "off (no Future AGI keys in .env)"
+status = "off"
+TRACE_FILE = RESULTS_DIR / "traces.jsonl"
+
+
+class JsonlSpanExporter:
+    """A minimal OpenTelemetry span exporter that appends one JSON line per finished span."""
+
+    def __init__(self, path):
+        self.path = path
+        self._lock = threading.Lock()
+
+    def export(self, spans):
+        from opentelemetry.sdk.trace.export import SpanExportResult
+
+        self.path.parent.mkdir(exist_ok=True)
+        with self._lock, self.path.open("a", encoding="utf-8") as f:
+            for s in spans:
+                f.write(json.dumps({
+                    "trace_id": format(s.context.trace_id, "032x"),
+                    "span_id": format(s.context.span_id, "016x"),
+                    "parent_id": format(s.parent.span_id, "016x") if s.parent else None,
+                    "name": s.name,
+                    "start": s.start_time,
+                    "end": s.end_time,
+                    "status": s.status.status_code.name,
+                    "attributes": {k: (v if isinstance(v, (str, int, float, bool)) else str(v)) for k, v in (s.attributes or {}).items()},
+                }, ensure_ascii=False) + "\n")
+        return SpanExportResult.SUCCESS
+
+    def shutdown(self):
+        pass
+
+    def force_flush(self, timeout_millis: int = 30000) -> bool:
+        return True
 
 
 def setup() -> str:
     global _tracer, _provider, status
-    if _provider is not None or not future_agi_keys_present():
+    if _provider is not None:
         return status
     try:
-        # The Future AGI SDK reads its keys from the process environment; copy them in from .env.
-        for k in ("FI_API_KEY", "FI_SECRET_KEY", "FI_BASE_URL"):
-            if env(k):
-                os.environ[k] = env(k)
         from fi_instrumentation import register
         from fi_instrumentation.fi_types import ProjectType
         from traceai_openai import OpenAIInstrumentor
-
-        _provider = register(project_name="fair-shortlist", project_type=ProjectType.OBSERVE)
+    except Exception as e:  # tracing must never break screening
+        status = f"off (traceAI not importable: {type(e).__name__})"
+        return status
+    try:
+        if future_agi_keys_present():
+            # The Future AGI SDK reads its keys from the process environment; copy them in from .env.
+            for k in ("FI_API_KEY", "FI_SECRET_KEY", "FI_BASE_URL"):
+                if env(k):
+                    os.environ[k] = env(k)
+            _provider = register(project_name="fair-shortlist", project_type=ProjectType.OBSERVE, verbose=False)
+            status = "Future AGI Observe (project fair-shortlist)"
+        else:
+            _provider = register(project_name="fair-shortlist", project_type=ProjectType.OBSERVE, verbose=False,
+                                 batch=False, span_exporter=JsonlSpanExporter(TRACE_FILE))
+            status = "traceAI, saved locally (no Future AGI keys yet)"
         OpenAIInstrumentor().instrument(tracer_provider=_provider)
         _tracer = _provider.get_tracer("fair_shortlist")
-        status = "on (Future AGI Observe, project fair-shortlist)"
-    except Exception as e:  # tracing must never break screening
-        status = f"off (setup failed: {type(e).__name__})"
+    except Exception as e:
+        _provider = None
+        status = f"off (setup failed: {type(e).__name__}: {str(e)[:120]})"
     return status
 
 

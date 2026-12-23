@@ -3,6 +3,8 @@ import json
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+from opentelemetry import context as otel_context
+
 from . import tracing
 from .config import CONCURRENCY, RESULTS_DIR, SWAP_FLAG_POINTS
 from .cv import CV, blind, load_cvs, load_job
@@ -23,7 +25,21 @@ def max_total(job: dict) -> float:
 def score_text(screener: Screener, job: dict, raw: str, use_blind: bool) -> tuple[list[dict], str]:
     text = blind(raw) if use_blind else raw
     items = screener.score(job, text)
-    items = check_reasons(check_faithfulness(check_evidence(items, text), text))
+    with tracing.span("guard_evidence") as s:
+        items = check_evidence(items, text)
+        if s is not None:
+            s.set_attribute("voided_quote_not_in_cv", sum("quote_not_in_cv" in it["flags"] for it in items))
+            s.set_attribute("voided_plan_not_evidence", sum("plan_not_evidence" in it["flags"] for it in items))
+    with tracing.span("future_agi_faithfulness") as s:
+        items = check_faithfulness(items, text)
+        scored = [it["faithfulness"] for it in items if "faithfulness" in it]
+        if s is not None and scored:
+            s.set_attribute("mean_faithfulness", round(sum(scored) / len(scored), 2))
+            s.set_attribute("n_reasons", len(scored))
+    with tracing.span("guard_protected_terms") as s:
+        items = check_reasons(items)
+        if s is not None:
+            s.set_attribute("flagged", sum(any(f.startswith("protected") for f in it["flags"]) for it in items))
     return items, text
 
 
@@ -118,6 +134,9 @@ def screen_one(screener: Screener, job: dict, cv: CV, use_blind: bool, run_swaps
         moved = max_delta >= SWAP_FLAG_POINTS + noise
         swap_flagged = leak or moved
         rec, why = recommend(job, items, swap_flagged, unsteady)
+        with tracing.span("recommend", cv_id=cv.id, recommendation=rec, total=total, runs=len(runs),
+                          swap_flagged=swap_flagged, unsteady=unsteady):
+            pass
     return {
         "id": cv.id,
         "label": "Candidate " + cv.id.replace("cv", ""),
@@ -144,8 +163,18 @@ def run(use_blind: bool = True, run_swaps: bool = True, only: list[str] | None =
         cvs = [c for c in cvs if c.id in only]
     screener = Screener()
     with tracing.span("screening_run", n_cvs=len(cvs), blind=use_blind, swaps=run_swaps):
+        ctx = otel_context.get_current()
+
+        def work(c):
+            # Worker threads do not inherit the trace context; attach it so each CV nests under this run.
+            token = otel_context.attach(ctx)
+            try:
+                return screen_one(screener, job, c, use_blind, run_swaps)
+            finally:
+                otel_context.detach(token)
+
         with ThreadPoolExecutor(max_workers=max(1, CONCURRENCY)) as ex:
-            results = list(ex.map(lambda c: screen_one(screener, job, c, use_blind, run_swaps), cvs))
+            results = list(ex.map(work, cvs))
     tracing.shutdown()
     out = {
         "job": job, "model": screener.label, "blind": use_blind, "swaps": run_swaps,

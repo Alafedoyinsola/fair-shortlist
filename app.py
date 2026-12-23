@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from fair_shortlist import pipeline
+from fair_shortlist import pipeline, tracing
 from fair_shortlist.config import RESULTS_DIR, ROOT, llm_settings
 from fair_shortlist.cv import load_cvs
 
@@ -101,3 +101,18 @@ def reveal(cv_id: str):
         if c.id == cv_id:
             return {"id": cv_id, "text": c.raw}
     raise HTTPException(404, "No such CV.")
+
+
+@app.get("/api/trace")
+def trace():
+    """The latest screening run's spans, as recorded by traceAI (local file until Future AGI keys are set)."""
+    f = tracing.TRACE_FILE
+    if not f.exists():
+        return {"spans": [], "status": tracing.status}
+    rows = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    roots = [r for r in rows if r["name"] == "screening_run"]
+    if not roots:
+        return {"spans": [], "status": tracing.status}
+    tid = max(roots, key=lambda r: r["end"])["trace_id"]
+    spans = sorted((r for r in rows if r["trace_id"] == tid), key=lambda r: r["start"])
+    return {"spans": spans, "status": tracing.status}
