@@ -1,6 +1,6 @@
 # Fair Shortlist
 
-**Track 03 · Hiring and people** — Future AGI Hacks 2026
+**Track 03 · Hiring and people** — Future AGI Hacks 2026 · **[Demo video (2:56)](https://youtu.be/VjIeCPIc7WQ)**
 
 A CV-screening agent that has to show its work. It scores each CV against a job's criteria and must quote the exact line behind every score. Guards then check its work. They void any score whose quote is not really in the CV, and any score that credits a plan instead of a fact. A swap test re-runs each CV with one protected detail changed: name, gender, age, state of origin or school. If the score moves, the candidate goes to a human. Nobody is rejected by the agent. Every outcome is a recommendation that a recruiter approves or overrides with a written reason. Names stay hidden until that decision is recorded.
 
