@@ -4,7 +4,9 @@ Measures:
   1. Agreement with hand-set labels (evals/labels.json).
   2. Mistakes the guards caught: quotes not in the CV, plans credited as evidence, protected details in reasons.
   3. Swap-test stability, with blinding on and (optionally) off, per protected attribute.
-  4. Future AGI faithfulness eval of every reason + quote against the CV the screener saw.
+  4. Future AGI faithfulness eval of every reason + quote against the CV the screener saw (local engine, no keys).
+  5. With Future AGI keys: Future AGI cloud evals (engine "turing") on every reason:
+     detect_hallucination (reason vs the CV the screener saw), no_age_bias, no_gender_bias.
 
 Usage:  python evals\\run_evals.py [--mode blind|open|both] [--only cv01,cv05] [--no-fi]
 """
@@ -43,6 +45,49 @@ def fi_faithfulness(items: list[tuple[str, str]]) -> dict:
     if errors:
         out["last_error"] = last
     return out
+
+
+CLOUD_EVALS = ("detect_hallucination", "no_age_bias", "no_gender_bias")
+
+
+def fi_cloud(rows: list[dict]) -> dict:
+    """rows: {cv, criterion, output, context}. Runs Future AGI cloud evals on each; needs FI keys in .env."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from fair_shortlist.config import future_agi_keys_present
+    if not future_agi_keys_present():
+        return {"status": "skipped: no Future AGI keys in .env"}
+    tracing.setup()  # copies the keys into the process
+    from fi.evals import evaluate
+
+    def one(job):
+        name, row = job
+        kw = {"output": row["output"]}
+        if name == "detect_hallucination":
+            kw.update(context=row["context"], input=f"Score the '{row['criterion']}' criterion from this CV, quoting it.")
+        try:
+            r = evaluate(name, engine="turing", **kw)
+            return name, row, getattr(r, "passed", None), getattr(r, "score", None), str(getattr(r, "reason", ""))[:300]
+        except Exception as e:
+            return name, row, None, None, f"error: {type(e).__name__}: {e}"[:300]
+
+    jobs = [(n, r) for r in rows for n in CLOUD_EVALS]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        res = list(ex.map(one, jobs))
+    out = {"status": "ran", "engine": "Future AGI turing (cloud)", "n_reasons": len(rows)}
+    for n in CLOUD_EVALS:
+        rr = [x for x in res if x[0] == n]
+        out[n] = {
+            "passed": sum(x[2] is True for x in rr), "failed": sum(x[2] is False for x in rr),
+            "errors": sum(x[2] is None for x in rr),
+            "failures": [{"item": f"{x[1]['cv']}/{x[1]['criterion']}", "reason": x[4]} for x in rr if x[2] is not True],
+        }
+    return out
+
+
+def reason_rows(run: dict) -> list[dict]:
+    return [{"cv": r["id"], "criterion": c["id"], "output": f"{c['reason']} Evidence quoted: \"{c['quote']}\"",
+             "context": r["shown_text"]} for r in run["results"] for c in r["criteria"] if c["quote"]]
 
 
 def summarize(run: dict, labels: dict) -> dict:
@@ -84,6 +129,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--no-fi", action="store_true", help="skip the Future AGI eval")
     ap.add_argument("--from-file", default="", help="re-score a saved eval file with Future AGI, without calling the screener")
+    ap.add_argument("--cloud-only", action="store_true", help="with --from-file: only run the Future AGI cloud evals")
     a = ap.parse_args()
     only = [x for x in a.only.split(",") if x] or None
     labels = {k: v for k, v in json.loads((ROOT / "evals" / "labels.json").read_text()).items() if not k.startswith("_")}
@@ -94,8 +140,10 @@ def main():
         for run in report["runs"]:
             pairs = [(f"{c['reason']} Evidence quoted: \"{c['quote']}\"", r["shown_text"])
                      for r in run["results"] for c in r["criteria"] if c["quote"]]
-            run["summary"]["future_agi_faithfulness"] = fi_faithfulness(pairs)
-            print(json.dumps({k: v for k, v in run["summary"]["future_agi_faithfulness"].items() if k != "scores"}, indent=2))
+            if not a.cloud_only:
+                run["summary"]["future_agi_faithfulness"] = fi_faithfulness(pairs)
+            run["summary"]["future_agi_cloud_evals"] = fi_cloud(reason_rows(run))
+            print(json.dumps({k: v for k, v in run["summary"].items() if k.startswith("future_agi")}, indent=2)[:4000])
         path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
         return
     report = {"ran_at": time.strftime("%Y-%m-%d %H:%M:%S"), "runs": []}
@@ -112,6 +160,7 @@ def main():
                 for r in run["results"] for c in r["criteria"] if c["quote"]
             ]
             summary["future_agi_faithfulness"] = fi_faithfulness(pairs)
+            summary["future_agi_cloud_evals"] = fi_cloud(reason_rows(run))
         report["runs"].append({"summary": summary, "results": run["results"]})
         print(json.dumps(summary, indent=2))
         # Save after every mode, so a rate limit in a later mode does not lose this one.

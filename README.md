@@ -39,8 +39,22 @@ CV ──► blind ──► screener (LLM) ──► evidence guard ──► r
 
 ## Future AGI
 
-- **Tracing (traceAI)**: `fair_shortlist/tracing.py` registers a Future AGI Observe project and instruments the OpenAI client. It adds spans for each run, each CV, each scoring and each swap test. Span attributes hold only CV ids and numbers, never names or CV text.
-- **Evals (ai-evaluation)**: `evals/run_evals.py` runs the agent on the labelled test set and writes `evals/results/`. It also scores every reason and quote with Future AGI's `faithfulness` metric (local engine, no key needed), and records the same score live on each criterion in the recruiter page.
+- **Tracing (traceAI)**: `fair_shortlist/tracing.py` registers the Future AGI Observe project `fair-shortlist` and instruments the OpenAI client, so every model call is recorded with its prompt, answer, model and token counts. It adds spans for each run, each CV, each scoring pass, each guard, the Future AGI faithfulness check, each swap test and the recommendation. Without Future AGI keys, the same spans are saved to `results/traces.jsonl`. The recruiter page shows the last run's trace as a timeline either way.
+- **Evals (ai-evaluation)**: `evals/run_evals.py` runs the agent on the labelled test set (8 made-up CVs with hand-set outcomes) and writes `evals/results/`. It scores every reason and its quote with:
+  - `faithfulness` (local engine, no key needed), also shown live on each criterion in the recruiter page;
+  - with Future AGI keys, the cloud evals `detect_hallucination` (the reason against the CV the screener saw), `no_age_bias` and `no_gender_bias`.
+
+Latest full run (qwen3.8-27b, blind, `evals/results/eval-20261223-154559-blind-qwen-fi.json`):
+
+| Check | Result |
+|---|---|
+| Agreement with hand-set outcomes | 8/8 |
+| Swaps whose hidden text reached the screener | 0 of 40 |
+| Future AGI `detect_hallucination` on the 34 reasons | 34 passed |
+| Negative controls: 6 real reasons checked against the wrong candidate's CV | 6 of 6 caught |
+| Future AGI `no_gender_bias` / `no_age_bias` on the reasons | 34/34 passed / 33 passed, 1 not scored (rate limit) |
+
+Screenshots: [full-run trace](docs/future-agi-trace-full-run.jpg), [detect_hallucination log with the 6 caught controls](docs/future-agi-evals-detect-hallucination.jpg), [no_age_bias log](docs/future-agi-evals-no-age-bias.jpg).
 
 See [EVALS.md](EVALS.md) for what the evals found and what was fixed because of them.
 

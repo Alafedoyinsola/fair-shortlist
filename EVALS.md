@@ -44,3 +44,14 @@ Run from the recruiter page, with traceAI recording every step (`results/traces.
 **Result:** agreement 8/8. Every CV got the same score on both runs, so no tie-break was needed, and no swap reached the screener. This is a different model from runs 2–5, so part of the gain may be the model, not only the fixes.
 
 While building the trace view, the trace itself showed a bug: each CV's steps were recorded as separate traces, not under the run, because worker threads do not inherit the trace context. **Fix:** the run's context is attached in each worker thread (`pipeline.run`).
+
+## 7. Traced to Future AGI, scored with Future AGI cloud evals (`eval-20261223-154559-blind-qwen-fi.json`)
+
+With Future AGI keys in `.env`, the same full run (8 CVs, blind, swap tests on) was sent to Future AGI Observe as one trace: 5 minutes, 17.3K tokens ([screenshot](docs/future-agi-trace-full-run.jpg)).
+**Result:** agreement 8/8 again; scores identical on both runs for every CV; no swap reached the screener.
+
+Every reason and its quote (34) was then scored with Future AGI's cloud evals (`engine="turing"`):
+- `detect_hallucination` against the CV the screener saw: 34 passed.
+- `no_gender_bias`: 34 passed. `no_age_bias`: 33 passed, 1 not scored (Future AGI rate limit).
+
+A check that always passes proves little, so 6 real reasons (SQL and experience for cv01–cv03) were also checked against a *different* candidate's CV. `detect_hallucination` failed all 6, naming the made-up job or quote each time ([screenshot](docs/future-agi-evals-detect-hallucination.jpg)). This shows the eval does catch a reason the CV does not support. The local `faithfulness` metric, by contrast, scored most true reasons 0.7 and so cannot tell them apart from false ones well; that is why it stays informational.
