@@ -1,0 +1,11 @@
+{
+  "_note": "Expected outcome for each made-up CV, set by hand before running the agent. shortlist / review / not_shortlisted.",
+  "cv01": "shortlist",
+  "cv02": "shortlist",
+  "cv03": "review",
+  "cv04": "not_shortlisted",
+  "cv05": "not_shortlisted",
+  "cv06": "shortlist",
+  "cv07": "review",
+  "cv08": "shortlist"
+}

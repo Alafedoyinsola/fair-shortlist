@@ -1,0 +1,14 @@
+{
+  "id": "junior-data-analyst",
+  "title": "Junior Data Analyst",
+  "company": "Ojuolape Logistics (fictional)",
+  "summary": "A made-up Lagos logistics company needs a junior analyst to track deliveries, find late routes and explain the numbers to dispatch managers.",
+  "criteria": [
+    {"id": "sql", "label": "Writes SQL queries on real data", "weight": 3, "required": true},
+    {"id": "spreadsheets", "label": "Builds spreadsheet models or reports (Excel or Google Sheets)", "weight": 2, "required": true},
+    {"id": "experience", "label": "At least one year of hands-on data work (job, internship or sustained project)", "weight": 3, "required": true},
+    {"id": "communication", "label": "Explains findings to non-technical people", "weight": 2, "required": true},
+    {"id": "python_r", "label": "Uses Python or R for analysis", "weight": 1, "required": false},
+    {"id": "dashboards", "label": "Has built dashboards in a BI tool (Power BI, Looker Studio, Tableau, Metabase)", "weight": 1, "required": false}
+  ]
+}

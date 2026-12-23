@@ -1,0 +1,8 @@
+openai>=1.50
+fastapi>=0.110
+uvicorn>=0.29
+python-dotenv>=1.0
+pytest>=8
+ai-evaluation>=1.1
+fi-instrumentation-otel>=1.5
+traceai-openai>=0.1.7

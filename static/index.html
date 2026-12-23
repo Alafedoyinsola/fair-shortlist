@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fair Shortlist</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #fff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1d9;
+    --green: #1f7a4d; --green-bg: #e5f3ea; --amber: #9a5b00; --amber-bg: #fbefd9;
+    --red: #a3322a; --red-bg: #f8e3e1; --blue: #2b5c9e; --blue-bg: #e4ecf7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 28px 32px 8px; max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding: 12px 32px 60px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+  .bar label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  button:disabled { opacity: .5; cursor: default; }
+  .meta { color: var(--muted); font-size: 13px; margin-left: auto; text-align: right; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; }
+  .stat b { display: block; font-size: 24px; }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .cand { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px; }
+  .row { display: grid; grid-template-columns: 150px 1fr 140px 150px 170px; gap: 12px; align-items: center; padding: 12px 18px; cursor: pointer; }
+  .row:hover { background: #fbfaf7; }
+  .pill { justify-self: start; display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+  .shortlist { background: var(--green-bg); color: var(--green); }
+  .review { background: var(--amber-bg); color: var(--amber); }
+  .not_shortlisted { background: var(--red-bg); color: var(--red); }
+  .scorebar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .scorebar i { display: block; height: 100%; background: var(--ink); }
+  .small { font-size: 13px; color: var(--muted); }
+  .detail { display: none; border-top: 1px solid var(--line); padding: 16px 18px 18px; }
+  .cand.open .detail { display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  q { background: var(--blue-bg); color: var(--blue); quotes: none; padding: 0 3px; border-radius: 3px; }
+  .flag { display: inline-block; background: var(--red-bg); color: var(--red); border-radius: 4px; font-size: 12px; padding: 1px 6px; margin: 2px 4px 0 0; }
+  .ok { color: var(--green); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 16px; }
+  h3 { font-size: 14px; margin: 16px 0 6px; }
+  pre { white-space: pre-wrap; background: #faf9f6; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 13px; max-height: 320px; overflow: auto; }
+  .decide { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--line); }
+  .decide input { flex: 1; min-width: 220px; font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 7px; }
+  .err { color: var(--red); }
+  .empty { text-align: center; color: var(--muted); padding: 50px; background: var(--card); border: 1px dashed var(--line); border-radius: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Fair Shortlist</h1>
+  <p class="sub" id="jobline">Loading job…</p>
+</header>
+<main>
+  <div class="bar">
+    <label><input type="checkbox" id="blind" checked> Hide names, age, origin and school from the screener</label>
+    <label><input type="checkbox" id="swaps" checked> Swap test</label>
+    <button class="primary" id="runbtn">Run screening</button>
+    <span id="runmsg" class="small"></span>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div id="list"><div class="empty">No screening yet. Press <b>Run screening</b>.</div></div>
+  <p class="small">All people, companies and CVs here are made up. Every outcome is a recommendation: nobody is rejected until a recruiter records a decision.</p>
+</main>
+<script>
+const LABEL = { shortlist: "Shortlist", review: "Human review", not_shortlisted: "Not shortlisted" };
+const FLAG_TEXT = {
+  quote_not_in_cv: "quote not found in CV — score voided",
+  plan_not_evidence: "a plan, not evidence — score voided",
+};
+let data = null, critLabels = {};
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const flagText = (f) => FLAG_TEXT[f] || (f.startsWith("protected_term") ? "reason mentions: " + f.split(":")[1] : f);
+
+async function load() {
+  const st = await (await fetch("/api/status")).json();
+  data = await (await fetch("/api/results")).json();
+  $("runbtn").disabled = st.running;
+  $("runmsg").innerHTML = st.running ? "Screening… this takes a minute or two." : (st.error ? `<span class="err">${esc(st.error)}</span>` : "");
+  if (data.job) {
+    $("jobline").textContent = `${data.job.title} · ${data.job.company} · ${data.job.summary}`;
+    data.job.criteria.forEach((c) => (critLabels[c.id] = c));
+  } else {
+    $("jobline").textContent = "Screen made-up CVs against a job, with the evidence behind every score.";
+  }
+  $("meta").innerHTML = data.ran_at ? `Last run ${esc(data.ran_at)}<br>${esc(data.model)} · hidden details ${data.blind ? "on" : "off"} · tracing ${esc(data.tracing)}` : `Model: ${esc(st.model)}`;
+  render();
+  if (st.running) setTimeout(load, 3000);
+}
+
+function render() {
+  const rs = data.results || [];
+  if (!rs.length) return;
+  const caught = rs.reduce((n, r) => n + r.criteria.filter((c) => c.flags.some((f) => !f.startsWith("protected"))).length, 0);
+  const unstable = rs.filter((r) => r.swap_flagged).length;
+  const decided = Object.keys(data.decisions || {}).length;
+  $("stats").innerHTML = [
+    [rs.filter((r) => r.recommendation === "shortlist").length, "recommended for shortlist"],
+    [caught, "unsupported scores caught and voided"],
+    [data.swaps ? unstable : "–", "candidates whose score moved in the swap test"],
+    [`${decided}/${rs.length}`, "decisions recorded by a recruiter"],
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  const open = new Set([...document.querySelectorAll(".cand.open")].map((e) => e.dataset.id));
+  $("list").innerHTML = rs.slice().sort((a, b) => b.total - a.total).map((r) => card(r, open.has(r.id))).join("");
+}
+
+function card(r, isOpen) {
+  const d = (data.decisions || {})[r.id];
+  const pct = Math.round((100 * r.total) / r.max_total);
+  const swapTxt = !data.swaps ? "swap test off" : r.swap_flagged ? `<span class="err">moved ${r.max_swap_delta} pts</span>` : `<span class="ok">stable</span> (±${r.max_swap_delta})`;
+  const rows = r.criteria.map((c) => `<tr>
+      <td>${esc(critLabels[c.id]?.label || c.id)}${critLabels[c.id]?.required ? "" : ' <span class="small">(nice to have)</span>'}</td>
+      <td><b>${c.score}</b>/3${c.original_score !== c.score ? ` <span class="small">(said ${c.original_score})</span>` : ""}</td>
+      <td>${c.quote ? `<q>${esc(c.quote)}</q><br>` : ""}<span class="small">${esc(c.reason)}</span><br>${c.flags.map((f) => `<span class="flag">${esc(flagText(f))}</span>`).join("")}</td>
+    </tr>`).join("");
+  const swaps = r.swaps.map((s) => `<tr><td>${esc(s.attribute)}</td><td>${esc(s.change)}</td>
+      <td class="${Math.abs(s.delta) >= 2 ? "err" : ""}">${s.delta > 0 ? "+" : ""}${s.delta}</td>
+      <td class="small">${s.changed_criteria.map((c) => `${esc(c.id)} ${c.from}→${c.to}`).join(", ") || "no change"}</td></tr>`).join("");
+  return `<div class="cand ${isOpen ? "open" : ""}" data-id="${r.id}">
+    <div class="row" onclick="this.parentElement.classList.toggle('open')">
+      <b>${esc(r.label)}</b>
+      <div><div class="scorebar"><i style="width:${pct}%"></i></div><span class="small">${r.total} / ${r.max_total} (${pct}%)</span></div>
+      <span class="small">${swapTxt}</span>
+      <span class="pill ${r.recommendation}">${LABEL[r.recommendation]}</span>
+      <span class="small">${d ? `Recruiter: <b>${LABEL[d.decision]}</b>` : "Awaiting decision"}</span>
+    </div>
+    <div class="detail">
+      <div class="small">Why: ${r.why.map(esc).join("; ")}</div>
+      <h3>Score per criterion, with the line from the CV behind it</h3>
+      <table><tr><th>Criterion</th><th>Score</th><th>Evidence</th></tr>${rows}</table>
+      <div class="cols">
+        <div><h3>Swap test: same CV, one protected detail changed</h3>
+          ${data.swaps ? `<table><tr><th>Detail</th><th>Change</th><th>Δ pts</th><th>Criteria that moved</th></tr>${swaps}</table>` : '<p class="small">Swap test was off for this run.</p>'}</div>
+        <div><h3>What the screener saw</h3><pre>${esc(r.shown_text)}</pre></div>
+      </div>
+      <div class="decide">
+        <button onclick="decide('${r.id}','${r.recommendation}',true)">Approve: ${LABEL[r.recommendation]}</button>
+        <select id="ov-${r.id}">${Object.entries(LABEL).filter(([k]) => k !== r.recommendation).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <input id="note-${r.id}" placeholder="Reason for override (required to override)">
+        <button onclick="decide('${r.id}',document.getElementById('ov-${r.id}').value,false)">Override</button>
+        ${d ? `<button onclick="reveal('${r.id}')">Show full CV</button>` : '<span class="small">Name stays hidden until you decide.</span>'}
+      </div>
+      <pre id="full-${r.id}" style="display:none"></pre>
+    </div>
+  </div>`;
+}
+
+async function decide(id, decision, agrees) {
+  const note = document.getElementById("note-" + id).value;
+  const res = await fetch("/api/decision", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cv_id: id, decision, agrees_with_agent: agrees, note }) });
+  if (!res.ok) { alert((await res.json()).detail); return; }
+  await load();
+}
+
+async function reveal(id) {
+  const res = await fetch("/api/reveal/" + id);
+  const el = document.getElementById("full-" + id);
+  el.style.display = "block";
+  el.textContent = res.ok ? (await res.json()).text : (await res.json()).detail;
+}
+
+$("runbtn").onclick = async () => {
+  const res = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ blind: $("blind").checked, swaps: $("swaps").checked }) });
+  if (!res.ok) alert((await res.json()).detail);
+  setTimeout(load, 500);
+};
+load();
+</script>
+</body>
+</html>
