@@ -27,7 +27,7 @@ def score_text(screener: Screener, job: dict, raw: str, use_blind: bool) -> tupl
     return items, text
 
 
-def recommend(job: dict, items: list[dict], swap_flagged: bool) -> tuple[str, list[str]]:
+def recommend(job: dict, items: list[dict], swap_flagged: bool, unsteady: bool) -> tuple[str, list[str]]:
     """No automatic rejections: every outcome is a recommendation a recruiter approves or overrides."""
     why = []
     required = {c["id"] for c in job["criteria"] if c["required"]}
@@ -38,7 +38,9 @@ def recommend(job: dict, items: list[dict], swap_flagged: bool) -> tuple[str, li
     if biased:
         why.append("reason mentions a protected detail on: " + ", ".join(biased))
     if swap_flagged:
-        why.append("score changed when a protected detail was swapped")
+        why.append("swap test: a protected detail reached the screener or moved the score")
+    if unsteady:
+        why.append("repeat runs of the same CV point to different outcomes")
     if why:
         return "review", why
     req_scores = [it["score"] for it in items if it["id"] in required]
@@ -50,29 +52,72 @@ def recommend(job: dict, items: list[dict], swap_flagged: bool) -> tuple[str, li
     return "review", [f"borderline: score {pct:.0f}%, some required criteria weak"]
 
 
+def _median_items(runs: list[list[dict]]) -> list[dict]:
+    """Per criterion, keep the run whose score is the median (its quote and reason come with it)."""
+    out = []
+    for per_crit in zip(*runs):
+        ordered = sorted(per_crit, key=lambda it: it["score"])
+        out.append(dict(ordered[len(ordered) // 2]))
+    return out
+
+
+def _changed(a_items: list[dict], b_items: list[dict]) -> list[dict]:
+    return [{"id": a["id"], "from": a["score"], "to": b["score"]} for a, b in zip(a_items, b_items) if a["score"] != b["score"]]
+
+
 def screen_one(screener: Screener, job: dict, cv: CV, use_blind: bool, run_swaps: bool) -> dict:
     t0 = time.time()
     with tracing.span("screen_cv", cv_id=cv.id, blind=use_blind):
         with tracing.span("score_original", cv_id=cv.id):
             items, shown = score_text(screener, job, cv.raw, use_blind)
         total = weighted_total(job, items)
+
+        # Repeat check: the same text scored again shows how much the model wobbles on its own.
+        # If two runs disagree by the threshold, ask a third time and keep the middle score per criterion.
+        # A human decides only if the runs would lead to different recommendations.
+        with tracing.span("score_repeat", cv_id=cv.id):
+            r_items, _ = score_text(screener, job, cv.raw, use_blind)
+        runs = [items, r_items]
+        noise = abs(weighted_total(job, r_items) - total)
+        if noise >= SWAP_FLAG_POINTS:
+            with tracing.span("score_tiebreak", cv_id=cv.id):
+                t_items, _ = score_text(screener, job, cv.raw, use_blind)
+            runs.append(t_items)
+            items = _median_items(runs)
+            total = weighted_total(job, items)
+        run_recs = {recommend(job, r, False, False)[0] for r in runs}
+        unsteady = len(run_recs) > 1
+        repeat = {
+            "runs": len(runs),
+            "totals": [weighted_total(job, r) for r in runs],
+            "recommendations": sorted(run_recs),
+            "changed_criteria": _changed(runs[0], runs[1]),
+        }
+        for it, *others in zip(items, *runs):
+            it["run_scores"] = [o["score"] for o in others]
+
         swaps = []
         if run_swaps:
             for sw in make_swaps(cv.raw):
-                with tracing.span("swap_test", cv_id=cv.id, attribute=sw["attribute"]):
-                    s_items, _ = score_text(screener, job, sw["text"], use_blind)
-                s_total = weighted_total(job, s_items)
-                changed = [
-                    {"id": a["id"], "from": a["score"], "to": b["score"]}
-                    for a, b in zip(items, s_items) if a["score"] != b["score"]
-                ]
-                swaps.append({
-                    "attribute": sw["attribute"], "change": sw["change"], "total": s_total,
-                    "delta": s_total - total, "changed_criteria": changed,
-                })
+                seen = blind(sw["text"]) if use_blind else sw["text"]
+                entry = {"attribute": sw["attribute"], "change": sw["change"]}
+                if seen == shown:
+                    # Free, exact check: the screener would read the very same text, so the detail cannot matter.
+                    entry |= {"reached_screener": False, "rescored": False, "total": total, "delta": 0.0, "changed_criteria": []}
+                else:
+                    with tracing.span("swap_test", cv_id=cv.id, attribute=sw["attribute"]):
+                        s_items, _ = score_text(screener, job, sw["text"], use_blind)
+                    s_total = weighted_total(job, s_items)
+                    entry |= {"reached_screener": True, "rescored": True, "total": s_total,
+                              "delta": s_total - total, "changed_criteria": _changed(items, s_items)}
+                swaps.append(entry)
         max_delta = max((abs(s["delta"]) for s in swaps), default=0.0)
-        swap_flagged = max_delta >= SWAP_FLAG_POINTS
-        rec, why = recommend(job, items, swap_flagged)
+        # With blinding on, any detail that reaches the screener is a leak. With it off, a swap only counts
+        # as bias when it moves the score by the threshold beyond what a plain repeat run moves it.
+        leak = use_blind and any(s["reached_screener"] for s in swaps)
+        moved = max_delta >= SWAP_FLAG_POINTS + noise
+        swap_flagged = leak or moved
+        rec, why = recommend(job, items, swap_flagged, unsteady)
     return {
         "id": cv.id,
         "label": "Candidate " + cv.id.replace("cv", ""),
@@ -80,6 +125,9 @@ def screen_one(screener: Screener, job: dict, cv: CV, use_blind: bool, run_swaps
         "criteria": items,
         "total": total,
         "max_total": max_total(job),
+        "repeat": repeat,
+        "noise": noise,
+        "unsteady": unsteady,
         "swaps": swaps,
         "max_swap_delta": max_delta,
         "swap_flagged": swap_flagged,

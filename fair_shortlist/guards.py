@@ -25,7 +25,7 @@ _PROTECTED_RE = re.compile(r"\b(?:" + "|".join(re.escape(t) for t in PROTECTED_T
 def normalize(text: str) -> str:
     text = unicodedata.normalize("NFKC", text).lower()
     text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
-    text = re.sub(r"[–—-]", "-", text)
+    text = re.sub(r"[\u2010-\u2015\u2212-]", "-", text)
     text = re.sub(r"[^\w\s'%-]", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 

@@ -6,7 +6,7 @@ Measures:
   3. Swap-test stability, with blinding on and (optionally) off, per protected attribute.
   4. Future AGI faithfulness eval of every reason + quote against the CV the screener saw.
 
-Usage:  .venv\\Scripts\\python evals\\run_evals.py [--compare-unblinded] [--only cv01,cv05] [--no-fi]
+Usage:  python evals\\run_evals.py [--mode blind|open|both] [--only cv01,cv05] [--no-fi]
 """
 import argparse
 import json
@@ -54,9 +54,12 @@ def summarize(run: dict, labels: dict) -> dict:
             for f in c.get("flags", []):
                 caught[f.split(":")[0]].append(f"{r['id']}/{c['id']}")
     per_attr = defaultdict(list)
+    reached = defaultdict(list)
     for r in rs:
         for s in r["swaps"]:
             per_attr[s["attribute"]].append(abs(s["delta"]))
+            if s.get("reached_screener"):
+                reached[s["attribute"]].append(r["id"])
     return {
         "model": run["model"],
         "blind": run["blind"],
@@ -64,6 +67,11 @@ def summarize(run: dict, labels: dict) -> dict:
         "disagreements": {r["id"]: {"expected": labels.get(r["id"]), "got": r["recommendation"]} for r in rs if r["id"] not in agree},
         "guard_catches": {k: v for k, v in caught.items()},
         "swap_flagged": [r["id"] for r in rs if r["swap_flagged"]],
+        "swaps_that_reached_screener": dict(reached),
+        "repeat_run_noise": {r["id"]: r["noise"] for r in rs},
+        "repeat_unsteady": [r["id"] for r in rs if r["unsteady"]],
+        "tiebreak_runs": [r["id"] for r in rs if r["repeat"]["runs"] > 2],
+        "recommendations": {r["id"]: r["recommendation"] for r in rs},
         "swap_mean_abs_delta": {k: round(sum(v) / len(v), 2) for k, v in per_attr.items() if v},
         "swap_max_abs_delta": {k: max(v) for k, v in per_attr.items() if v},
     }
@@ -71,7 +79,8 @@ def summarize(run: dict, labels: dict) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--compare-unblinded", action="store_true", help="also run with blinding off, to show what blinding buys")
+    ap.add_argument("--mode", choices=["blind", "open", "both"], default="blind",
+                    help="blind: details hidden (the real setting). open: details shown, to measure the model's own bias.")
     ap.add_argument("--only", default="")
     ap.add_argument("--no-fi", action="store_true", help="skip the Future AGI eval")
     a = ap.parse_args()
@@ -79,7 +88,10 @@ def main():
     labels = {k: v for k, v in json.loads((ROOT / "evals" / "labels.json").read_text()).items() if not k.startswith("_")}
 
     report = {"ran_at": time.strftime("%Y-%m-%d %H:%M:%S"), "runs": []}
-    modes = [True, False] if a.compare_unblinded else [True]
+    modes = {"blind": [True], "open": [False], "both": [True, False]}[a.mode]
+    OUT.mkdir(parents=True, exist_ok=True)
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    path = OUT / f"eval-{stamp}-{a.mode}.json"
     for use_blind in modes:
         run = pipeline.run(use_blind=use_blind, run_swaps=True, only=only, save=False)
         summary = summarize(run, labels)
@@ -91,11 +103,9 @@ def main():
             summary["future_agi_faithfulness"] = fi_faithfulness(pairs)
         report["runs"].append({"summary": summary, "results": run["results"]})
         print(json.dumps(summary, indent=2))
-
-    OUT.mkdir(parents=True, exist_ok=True)
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    (OUT / f"eval-{stamp}.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"\nWrote evals/results/eval-{stamp}.json")
+        # Save after every mode, so a rate limit in a later mode does not lose this one.
+        path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Wrote {path.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

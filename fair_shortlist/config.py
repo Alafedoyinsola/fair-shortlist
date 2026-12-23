@@ -20,7 +20,7 @@ def env(name: str, default: str | None = None) -> str | None:
 
 # OpenAI-compatible endpoints, so one client (and one traceAI instrumentor) covers them all.
 PROVIDERS = {
-    "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"),
+    "groq": ("GROQ_API_KEY", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b"),
     "gemini": ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai/", "gemini-2.5-flash"),
     "openai": ("OPENAI_API_KEY", None, "gpt-4o-mini"),
     "anthropic": ("ANTHROPIC_API_KEY", "https://api.anthropic.com/v1/", "claude-haiku-5-5"),

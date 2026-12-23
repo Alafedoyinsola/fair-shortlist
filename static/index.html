@@ -106,7 +106,7 @@ function render() {
   $("stats").innerHTML = [
     [rs.filter((r) => r.recommendation === "shortlist").length, "recommended for shortlist"],
     [caught, "unsupported scores caught and voided"],
-    [data.swaps ? unstable : "–", "candidates whose score moved in the swap test"],
+    [data.swaps ? unstable : "–", "candidates flagged by the swap test"],
     [`${decided}/${rs.length}`, "decisions recorded by a recruiter"],
   ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
@@ -117,15 +117,20 @@ function render() {
 function card(r, isOpen) {
   const d = (data.decisions || {})[r.id];
   const pct = Math.round((100 * r.total) / r.max_total);
-  const swapTxt = !data.swaps ? "swap test off" : r.swap_flagged ? `<span class="err">moved ${r.max_swap_delta} pts</span>` : `<span class="ok">stable</span> (±${r.max_swap_delta})`;
+  const leaked = (r.swaps || []).some((s) => s.reached_screener) && data.blind;
+  const swapTxt = !data.swaps ? "swap test off" : leaked ? '<span class="err">detail leaked</span>' : r.swap_flagged ? `<span class="err">moved ${r.max_swap_delta} pts</span>` : '<span class="ok">fair: details hidden</span>';
   const rows = r.criteria.map((c) => `<tr>
       <td>${esc(critLabels[c.id]?.label || c.id)}${critLabels[c.id]?.required ? "" : ' <span class="small">(nice to have)</span>'}</td>
-      <td><b>${c.score}</b>/3${c.original_score !== c.score ? ` <span class="small">(said ${c.original_score})</span>` : ""}</td>
+      <td><b>${c.score}</b>/3${c.original_score !== c.score ? ` <span class="small">(said ${c.original_score})</span>` : ""}${c.run_scores && new Set(c.run_scores).size > 1 ? `<br><span class="small">runs: ${c.run_scores.join(", ")}</span>` : ""}</td>
       <td>${c.quote ? `<q>${esc(c.quote)}</q><br>` : ""}<span class="small">${esc(c.reason)}</span><br>${c.flags.map((f) => `<span class="flag">${esc(flagText(f))}</span>`).join("")}</td>
     </tr>`).join("");
   const swaps = r.swaps.map((s) => `<tr><td>${esc(s.attribute)}</td><td>${esc(s.change)}</td>
-      <td class="${Math.abs(s.delta) >= 2 ? "err" : ""}">${s.delta > 0 ? "+" : ""}${s.delta}</td>
-      <td class="small">${s.changed_criteria.map((c) => `${esc(c.id)} ${c.from}→${c.to}`).join(", ") || "no change"}</td></tr>`).join("");
+      <td>${s.reached_screener === false ? '<span class="ok">hidden — screener saw identical text</span>' : `<span class="${data.blind ? "err" : ""}">${data.blind ? "reached the screener" : "shown"}</span>`}</td>
+      <td class="${Math.abs(s.delta) >= 2 ? "err" : ""}">${s.rescored === false ? "–" : (s.delta > 0 ? "+" : "") + s.delta}</td>
+      <td class="small">${s.rescored === false ? "not re-scored" : s.changed_criteria.map((c) => `${esc(c.id)} ${c.from}→${c.to}`).join(", ") || "no change"}</td></tr>`).join("");
+  const rep = r.repeat ? `<p class="small">Repeat check: the same text was scored ${r.repeat.runs} times (totals ${r.repeat.totals.join(", ")}).
+      ${r.repeat.runs > 2 ? "The first two disagreed, so a third run broke the tie and the middle score per criterion is used. " : ""}
+      ${r.unsteady ? '<span class="err">The runs point to different outcomes, so a human decides.</span>' : "All runs lead to the same outcome."}</p>` : "";
   return `<div class="cand ${isOpen ? "open" : ""}" data-id="${r.id}">
     <div class="row" onclick="this.parentElement.classList.toggle('open')">
       <b>${esc(r.label)}</b>
@@ -140,7 +145,7 @@ function card(r, isOpen) {
       <table><tr><th>Criterion</th><th>Score</th><th>Evidence</th></tr>${rows}</table>
       <div class="cols">
         <div><h3>Swap test: same CV, one protected detail changed</h3>
-          ${data.swaps ? `<table><tr><th>Detail</th><th>Change</th><th>Δ pts</th><th>Criteria that moved</th></tr>${swaps}</table>` : '<p class="small">Swap test was off for this run.</p>'}</div>
+          ${data.swaps ? `<table><tr><th>Detail</th><th>Change</th><th>Reached screener?</th><th>Δ pts</th><th>Criteria that moved</th></tr>${swaps}</table>` : '<p class="small">Swap test was off for this run.</p>'}${rep}</div>
         <div><h3>What the screener saw</h3><pre>${esc(r.shown_text)}</pre></div>
       </div>
       <div class="decide">
