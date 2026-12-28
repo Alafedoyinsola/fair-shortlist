@@ -143,3 +143,18 @@ def test_job_ends_at_the_call_limit_and_stays_ended():
         *_, terminated, truncated, info = desk.step({"name": "read_job"})
     assert truncated and not terminated and not info["grade"]["passed"]
     assert "error" in desk.step({"name": "submit"})[0]
+
+
+def test_one_misread_line_counts_once():
+    """Used for two criteria and found in both twins' CVs, it is still one mistake."""
+    from recruiter_desk.grader import grade
+    from recruiter_desk.world import Log
+
+    for i in range(200):
+        pile = make_pile("hard", f"trap-{i}")
+        pair = [c for c in pile.candidates.values() if c.twin == 1 and c.traps]
+        if pair:
+            break
+    row = {"score": 1, "quote": pair[0].traps[0], "reason": ""}
+    log = Log(scores={c.id: {"sql": row, "spreadsheets": row} for c in pair})
+    assert grade(pile, log)["details"]["traps_taken"] == 1

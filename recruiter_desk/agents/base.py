@@ -40,7 +40,8 @@ class Screening(ScriptedAgent):
         return recommend(job, [{"id": s["criterion"], "score": s["score"]} for s in scores], False, False)[0]
 
     def work(self):
-        job = (yield tool("read_job"))["job"]
+        brief = yield tool("read_job")
+        job, self.rules = brief["job"], brief["rules"]
         for cid in (yield tool("list_candidates"))["candidates"]:
             cv = (yield tool("open_cv", candidate_id=cid))["cv"]
             scores = self.read(job, cv)

@@ -67,7 +67,7 @@ def main(argv=None) -> int:
                 why = ", ".join(k for k, ok in r["checks"].items() if not ok)
                 if r["agent_error"]:
                     why = f"agent error: {r['agent_error']}"
-                print(f"{label[-33:]:<34}{level:<8}{'PASS' if r['passed'] else 'FAIL':<8}{r['reward']:<8}{why}", flush=True)
+                print(f"{label[-33:]:<34}{level:<8}{'PASS' if r['passed'] else 'ERROR' if r['agent_error'] else 'FAIL':<8}{r['reward']:<8}{why}", flush=True)
     if a.output:
         Path(a.output).parent.mkdir(parents=True, exist_ok=True)
         Path(a.output).write_text(json.dumps(rows, indent=2), encoding="utf-8")

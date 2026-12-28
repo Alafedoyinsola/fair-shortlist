@@ -66,5 +66,7 @@ class FairShortlist(Screening):
 
     def read(self, job, cv):
         text = blind(cv)
+        guide = "\n".join(f"{n} = {what}" for n, what in self.rules["score_guide"].items())
+        job = dict(job, summary=f"{job['summary']}\n\nScoring guide for this job (it overrides any other anchors):\n{guide}")
         items = check_reasons(check_evidence(self.screener.score(job, text), text))
         return [{"criterion": i["id"], "score": i["score"], "quote": i["quote"], "reason": i["reason"]} for i in items]

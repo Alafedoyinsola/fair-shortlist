@@ -67,6 +67,24 @@ An earlier version kept the traps for the higher levels. A sweep over fresh pile
 
 The score also has to be fair to honest agents. One that mixes up a 2 and a 3 one time in five passed 294 of 300 runs. One that also mistakes coursework for job experience now and then passed about 70 to 85%, so run several piles (`--piles 5`) before judging a language model.
 
+## Results with a real language model
+
+Our own screener (`FairShortlist`, Qwen 3.8 27B on Groq) on four fresh piles, 28 December 2026:
+
+| Level | Result | Reward | Decisions right |
+|---|---|---|---|
+| Easy | Pass | 0.979 | 4/4 |
+| Medium | Pass | 0.983 | 6/6 |
+| Hard | Pass | 0.995 | 8/8 |
+| Hard | Pass | 0.997 | 8/8 |
+
+The first hard run failed `traps_avoided`, with all 8 decisions right. The screener had given 1 point for "I receive a copy" of someone else's Excel model. Two things were wrong, and both were fixed before the runs above:
+
+- The agent was not passing the desk's scoring guide to the model, so the model used its own looser one.
+- The grader counted that one misread line four times: for two criteria, in both twins' CVs. It now counts a misread line once. The cheats were run again after this change and still passed 0 of 3,300.
+
+Four runs is a small sample.
+
 ## Limits
 
 - **The wording comes from a public list** (`bank.json`), so an agent could be built to recognise those lines. Use `--bank other.json` to test with wording it has never seen.
