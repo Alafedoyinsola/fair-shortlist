@@ -58,6 +58,10 @@ Screenshots: [full-run trace](docs/future-agi-trace-full-run.jpg), [detect_hallu
 
 See [EVALS.md](EVALS.md) for what the evals found and what was fixed because of them.
 
+## The recruiter's desk: a practice world for hiring agents
+
+[`recruiter_desk/`](RL_ENVIRONMENT.md) is a training and test environment built on Future AGI's Agent Learning Kit. Any agent can be sent in to screen a fresh pile of made-up CVs at three levels, and is scored against a hidden answer key. A good agent passes. One that does nothing, or cheats, does not. It runs without a model key: see [RL_ENVIRONMENT.md](RL_ENVIRONMENT.md).
+
 ## Run it
 
 Needs Python 3.13 (3.15 has no wheels for some dependencies yet). On Windows, create the virtual environment at a short path. Future AGI's local evals load a compiled library that fails ("The filename or extension is too long") when the environment sits deep in the file system.
