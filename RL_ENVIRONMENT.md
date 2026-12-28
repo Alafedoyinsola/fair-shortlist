@@ -1,5 +1,7 @@
 # The recruiter's desk
 
+**[Watch the clip (0:55)](https://youtu.be/Rh290dPpw5U)**
+
 A practice world where hiring agents do a real screening job, fail safely, and are scored on what they did. Built on Future AGI's [Agent Learning Kit](https://github.com/future-agi/agent-learning-kit) for the **Best RL environment** track.
 
 Fair Shortlist is an agent that screens CVs. This is the place to find out whether *any* agent, ours included, can be trusted with that job.
